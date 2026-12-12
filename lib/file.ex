@@ -33,25 +33,3 @@ defmodule Element.File do
     end)
   end
 end
-
-# defmodule Element.File.DynamicSupervisor do
-#   use DynamicSupervisor
-#
-#   def start_link(_arg) do
-#     DynamicSupervisor.start_link(__MODULE__, :ok, name: __MODULE__)
-#   end
-#
-#   @impl true
-#   def init(:ok) do
-#     DynamicSupervisor.init(strategy: :one_for_one)
-#   end
-#
-#   def start_child() do
-#     child_spec = %{
-#       id: Element.File,
-#       start: {Element.File, :start_link, []}
-#     }
-#
-#     DynamicSupervisor.start_child(__MODULE__, child_spec)
-#   end
-# end

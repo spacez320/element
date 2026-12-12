@@ -1,2 +1,7 @@
-_build
-tmp
+.elixir_ls/
+.task/
+_build/
+bin/
+config/
+deps/
+tmp/
