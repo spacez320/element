@@ -6,7 +6,7 @@ defmodule Element.File do
   use Agent
 
   def start_link(opts) do
-    {:via, Registry, {Element.File, file_path}} = opts[:name]
+    {:via, Registry, {__MODULE__, file_path}} = opts[:name]
 
     Agent.start_link(
       fn ->

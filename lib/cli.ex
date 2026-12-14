@@ -71,5 +71,7 @@ defmodule Element.CLI do
       {:error, reason} ->
         IO.puts("Failed to start File agent: #{inspect(reason)}")
     end
+
+    Process.sleep(:infinity)
   end
 end
