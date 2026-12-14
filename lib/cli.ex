@@ -36,9 +36,7 @@ defmodule Element.CLI do
     end
   end
 
-  @doc """
-  The run subcommand to execute once and exit.
-  """
+  # The run subcommand to execute once and exit.
   defp run(%Optimus.ParseResult{args: %{file: file, contents: contents}, flags: %{once: true}}) do
     Application.ensure_all_started(:element)
 
@@ -53,9 +51,7 @@ defmodule Element.CLI do
     end
   end
 
-  @doc """
-  The run subcommand to execute as a service.
-  """
+  # The run subcommand to execute as a service.
   defp run(%Optimus.ParseResult{args: %{file: file, contents: contents}}) do
     Application.ensure_all_started(:element)
 
