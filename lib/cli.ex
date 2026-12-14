@@ -1,4 +1,8 @@
 defmodule Element.CLI do
+  @moduledoc """
+  The CLI interface for Element.
+  """
+
   def main(argv) do
     optimus =
       Optimus.new!(
@@ -16,6 +20,11 @@ defmodule Element.CLI do
                 parser: :string,
                 required: true
               ]
+            ],
+            flags: [
+              once: [
+                long: "--once"
+              ]
             ]
           ]
         ]
@@ -27,6 +36,26 @@ defmodule Element.CLI do
     end
   end
 
+  @doc """
+  The run subcommand to execute once and exit.
+  """
+  defp run(%Optimus.ParseResult{args: %{file: file, contents: contents}, flags: %{once: true}}) do
+    Application.ensure_all_started(:element)
+
+    case Element.File.start_link(name: {:via, Registry, {Element.File, file}}) do
+      {:ok, pid} ->
+        IO.puts("Started File agent: #{inspect(pid)}")
+        Element.File.put(pid, contents)
+        Element.File.get(pid)
+
+      {:error, reason} ->
+        IO.puts("Failed to start File agent: #{inspect(reason)}")
+    end
+  end
+
+  @doc """
+  The run subcommand to execute as a service.
+  """
   defp run(%Optimus.ParseResult{args: %{file: file, contents: contents}}) do
     Application.ensure_all_started(:element)
 
@@ -42,5 +71,7 @@ defmodule Element.CLI do
       {:error, reason} ->
         IO.puts("Failed to start File agent: #{inspect(reason)}")
     end
+
+    Process.sleep(:infinity)
   end
 end

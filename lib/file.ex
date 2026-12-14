@@ -1,8 +1,12 @@
 defmodule Element.File do
+  @moduledoc """
+  This is file management for Element.
+  """
+
   use Agent
 
   def start_link(opts) do
-    {:via, Registry, {Element.File, file_path}} = opts[:name]
+    {:via, Registry, {__MODULE__, file_path}} = opts[:name]
 
     Agent.start_link(
       fn ->
@@ -15,6 +19,11 @@ defmodule Element.File do
     )
   end
 
+  @doc """
+  This deletes a file and sets its state to nil.
+
+  Returns the contents of the file.
+  """
   def delete(file) do
     Agent.get_and_update(file, fn state ->
       :ok = File.rm(Map.get(state, :file))
@@ -22,10 +31,18 @@ defmodule Element.File do
     end)
   end
 
+  @doc """
+  This retrieves the contents of a file from state.
+
+  Returns the contents of the file.
+  """
   def get(file) do
     Agent.get(file, &Map.get(&1, :contents))
   end
 
+  @doc """
+  This updates the contents of a file and state.
+  """
   def put(file, contents) do
     Agent.update(file, fn state ->
       :ok = File.write(Map.get(state, :file), contents)
