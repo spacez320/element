@@ -3,7 +3,7 @@ defmodule Element.File do
   This is file management for Element.
   """
 
-  use Agent
+  use Element.State.Agent
 
   @impl true
   def start_link(opts) do
@@ -25,6 +25,7 @@ defmodule Element.File do
 
   Returns the contents of the file.
   """
+  @impl true
   def delete(file) do
     Agent.get_and_update(file, fn state ->
       :ok = File.rm(Map.get(state, :file))
@@ -37,6 +38,7 @@ defmodule Element.File do
 
   Returns the contents of the file.
   """
+  @impl true
   def get(file) do
     Agent.get(file, &Map.get(&1, :contents))
   end
@@ -44,6 +46,7 @@ defmodule Element.File do
   @doc """
   This updates the contents of a file and state.
   """
+  @impl true
   def put(file, contents) do
     Agent.update(file, fn state ->
       :ok = File.write(Map.get(state, :file), contents)
