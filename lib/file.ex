@@ -5,6 +5,8 @@ defmodule Element.File do
 
   use Element.State.Agent
 
+  require Logger
+
   @impl true
   def start_link(opts) do
     {:via, Registry, {__MODULE__, file_path}} = opts[:name]

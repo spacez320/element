@@ -3,6 +3,8 @@ defmodule Element.CLI do
   The CLI interface for Element.
   """
 
+  require Logger
+
   def main(argv) do
     optimus =
       Optimus.new!(
@@ -42,12 +44,12 @@ defmodule Element.CLI do
 
     case Element.File.start_link(name: {:via, Registry, {Element.File, file}}) do
       {:ok, pid} ->
-        IO.puts("Started File agent: #{inspect(pid)}")
+        Logger.info("Element.File started: #{inspect(pid)}")
         Element.File.put(pid, contents)
         Element.File.get(pid)
 
       {:error, reason} ->
-        IO.puts("Failed to start File agent: #{inspect(reason)}")
+        Logger.error("Failed to start Element.File: #{inspect(reason)}")
     end
   end
 
@@ -60,12 +62,12 @@ defmodule Element.CLI do
            {Element.File, name: {:via, Registry, {Element.File, file}}}
          ) do
       {:ok, pid} ->
-        IO.puts("Started File agent: #{inspect(pid)}")
+        Logger.info("Element.File started: #{inspect(pid)}")
         Element.File.put(pid, contents)
         Element.File.get(pid)
 
       {:error, reason} ->
-        IO.puts("Failed to start File agent: #{inspect(reason)}")
+        Logger.error("Failed to start Element.File: #{inspect(reason)}")
     end
 
     Process.sleep(:infinity)
