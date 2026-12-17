@@ -3,16 +3,23 @@ defmodule Element.File do
   This is file management for Element.
   """
 
-  use Agent
+  use Element.State.Agent
 
+  require Logger
+
+  @impl true
   def start_link(opts) do
-    {:via, Registry, {__MODULE__, file_path}} = opts[:name]
+    {:via, Registry, {:element, file}} = opts[:name]
 
+    # Notify the watcher
+    Element.Watcher.watch(file)
+
+    # Populate state
     Agent.start_link(
       fn ->
-        case File.read(file_path) do
-          {:ok, contents} -> %{contents: contents, file: file_path}
-          {:error, :enoent} -> %{contents: nil, file: file_path}
+        case File.read(file) do
+          {:ok, contents} -> %{contents: contents, file: file}
+          {:error, :enoent} -> %{contents: nil, file: file}
         end
       end,
       opts
@@ -24,6 +31,7 @@ defmodule Element.File do
 
   Returns the contents of the file.
   """
+  @impl true
   def delete(file) do
     Agent.get_and_update(file, fn state ->
       :ok = File.rm(Map.get(state, :file))
@@ -36,6 +44,7 @@ defmodule Element.File do
 
   Returns the contents of the file.
   """
+  @impl true
   def get(file) do
     Agent.get(file, &Map.get(&1, :contents))
   end
@@ -43,10 +52,19 @@ defmodule Element.File do
   @doc """
   This updates the contents of a file and state.
   """
+  @impl true
   def put(file, contents) do
     Agent.update(file, fn state ->
       :ok = File.write(Map.get(state, :file), contents)
       Map.put(state, :contents, contents)
     end)
+  end
+
+  @doc """
+  This restores the contents of a file from its state.
+  """
+  @impl true
+  def restore(file) do
+    Element.File.put(file, Element.File.get(file))
   end
 end
