@@ -22,6 +22,7 @@ defmodule Element.MixProject do
 
   defp deps do
     [
+      {:file_system, "~> 1.0"},
       {:optimus, "~> 0.6.0"}
     ]
   end

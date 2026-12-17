@@ -6,6 +6,7 @@ defmodule Element.State do
   @callback delete(name :: any()) :: :ok
   @callback get(name :: any()) :: any()
   @callback put(name :: any(), contents :: any()) :: :ok
+  @callback restore(name :: any()) :: :ok
   @callback start_link(opts :: list()) :: {:ok, pid()} | {:error, any()}
 end
 

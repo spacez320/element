@@ -42,7 +42,9 @@ defmodule Element.CLI do
   defp run(%Optimus.ParseResult{args: %{file: file, contents: contents}, flags: %{once: true}}) do
     Application.ensure_all_started(:element)
 
-    case Element.File.start_link(name: {:via, Registry, {Element.File, file}}) do
+    # TODO Interactions with this file are for testing purposes and should be replaced with use
+    # instrctions in the future
+    case Element.File.start_link(name: {:via, Registry, {:element, file}}) do
       {:ok, pid} ->
         Logger.info("Element.File started: #{inspect(pid)}")
         Element.File.put(pid, contents)
@@ -59,7 +61,7 @@ defmodule Element.CLI do
 
     case DynamicSupervisor.start_child(
            Element.FileSupervisor,
-           {Element.File, name: {:via, Registry, {Element.File, file}}}
+           {Element.File, name: {:via, Registry, {:element, file}}}
          ) do
       {:ok, pid} ->
         Logger.info("Element.File started: #{inspect(pid)}")
