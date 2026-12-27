@@ -27,12 +27,12 @@ defmodule Element.Watcher do
   end
 
   @doc """
-  Restores a file after it is modified outside state.
+  Manages file events for file states. Restores a file after it is modified outside state.
 
   This specifically listens for file close events as a way of waiting for writes to finish.
   """
   @impl true
-  def handle_info({:file_event, watcher, {path, events}}, watchers)
+  def handle_info({:file_event, _, {path, events}}, watchers)
       when events == [:modified, :closed] do
     Logger.info("Received FileSystem event (#{inspect(events)})): #{inspect(path)}")
 
@@ -41,9 +41,6 @@ defmodule Element.Watcher do
     {:noreply, watchers}
   end
 
-  @doc """
-  Catch-all file event listener.
-  """
   @impl true
   def handle_info({:file_event, _, {path, events}}, watchers) do
     Logger.info("Received FileSystem event (#{inspect(events)})): #{inspect(path)}")

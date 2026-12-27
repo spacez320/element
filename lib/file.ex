@@ -56,10 +56,10 @@ defmodule Element.File do
   This updates the contents of a file and state.
   """
   @impl true
-  def put(file, contents) do
+  def put(file, desired) do
     Agent.update(file, fn state ->
-      :ok = File.write(Map.get(state, :file), contents)
-      Map.put(state, :contents, contents)
+      :ok = File.write(Map.get(state, :file), desired)
+      Map.put(state, :contents, desired)
     end)
   end
 
@@ -68,18 +68,16 @@ defmodule Element.File do
   """
   @impl true
   def restore(file) do
-    Agent.get(file, fn state ->
-      state_contents = Map.get(state, :contents)
-
-      case File.read(Map.get(state, :file)) do
-        {:ok, contents} when contents != state_contents ->
-          :ok = File.write(Map.get(state, :file), state_contents)
+    Agent.get(file, fn %{file: path, contents: desired} ->
+      case File.read(file) do
+        {:ok, current} when current != desired ->
+          :ok = File.write(path, desired)
 
         {:ok, _} ->
           :ok
 
-        {:error, _} ->
-          :error
+        {:error, reason} ->
+          {:error, reason}
       end
     end)
   end
