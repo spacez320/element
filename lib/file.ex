@@ -36,9 +36,9 @@ defmodule Element.File do
   """
   @impl true
   def delete(file) do
-    Agent.get_and_update(file, fn state ->
+    Agent.update(file, fn state ->
       :ok = File.rm(Map.get(state, :file))
-      {Map.get(state, :contents), Map.put(state, :contents, nil)}
+      Map.put(state, :contents, nil)
     end)
   end
 
