@@ -69,7 +69,7 @@ defmodule Element.File do
   @impl true
   def restore(file) do
     Agent.get(file, fn %{file: path, contents: desired} ->
-      case File.read(file) do
+      case File.read(path) do
         {:ok, current} when current != desired ->
           :ok = File.write(path, desired)
 
