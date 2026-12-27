@@ -7,6 +7,9 @@ defmodule Element.File do
 
   require Logger
 
+  @doc """
+  Starts the file agent and notifies the watcher.
+  """
   @impl true
   def start_link(opts) do
     {:via, Registry, {:element, file}} = opts[:name]
@@ -65,6 +68,19 @@ defmodule Element.File do
   """
   @impl true
   def restore(file) do
-    Element.File.put(file, Element.File.get(file))
+    Agent.get(file, fn state ->
+      state_contents = Map.get(state, :contents)
+
+      case File.read(Map.get(state, :file)) do
+        {:ok, contents} when contents != state_contents ->
+          :ok = File.write(Map.get(state, :file), state_contents)
+
+        {:ok, _} ->
+          :ok
+
+        {:error, _} ->
+          :error
+      end
+    end)
   end
 end
