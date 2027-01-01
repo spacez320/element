@@ -6,6 +6,13 @@ defmodule Element.CLI do
   require Logger
 
   def main(argv) do
+    case parse(argv) do
+      :ok -> System.halt(0)
+      :error -> System.halt(1)
+    end
+  end
+
+  def parse(argv) do
     optimus =
       Optimus.new!(
         name: "element",
@@ -32,9 +39,26 @@ defmodule Element.CLI do
         ]
       )
 
-    case Optimus.parse!(optimus, argv) do
-      {[:run], args} ->
+    case Optimus.parse(optimus, argv) do
+      {:ok, [:run], args} ->
+        # Run subcommand
         run(args)
+        :ok
+
+      {:ok, _} ->
+        # No subcommand
+        IO.puts(Optimus.help(optimus))
+        :ok
+
+      :help ->
+        # Help subcommand
+        IO.puts(Optimus.help(optimus))
+        :ok
+
+      _ ->
+        # Anything else
+        IO.puts(Optimus.help(optimus))
+        :error
     end
   end
 
